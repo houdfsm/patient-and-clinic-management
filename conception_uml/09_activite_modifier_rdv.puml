@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Modifier un Rendez-vous (modifierRDV)
+
+start
+
+:L'utilisateur sélectionne "Modifier un rendez-vous";
+
+if (Liste des rendez-vous vide ?) then (oui)
+    :Afficher "Aucun rendez-vous enregistré";
+    stop
+else (non)
+endif
+
+:Saisie du numéro du rendez-vous à modifier;
+:Parcours de la liste des rendez-vous;
+
+if (Rendez-vous trouvé dans la liste ?) then (non)
+    :Afficher erreur "Rendez-vous introuvable";
+    stop
+else (oui)
+endif
+
+:Afficher les informations actuelles du RDV (date, heure, motif);
+:Afficher options :
+1. Modifier date et heure
+2. Modifier motif de consultation;
+
+:Saisie du choix;
+
+if (Choix == 1 : Date et heure) then (oui)
+    :Saisie de la nouvelle date (validation calendrier & non passée);
+    :Saisie de la nouvelle heure (validation 08h-18h, 30 min);
+    
+    :Parcours de la liste pour vérifier les collisions :
+    recherche d'un autre RDV ayant le même créneau;
+    
+    if (Créneau déjà pris par un autre RDV ?) then (oui)
+        :Afficher erreur "Ce créneau horaire est déjà réservé";
+        stop
+    else (non)
+        :Mise à jour des champs date et heure du maillon;
+        :Afficher message de succès;
+    endif
+elseif (Choix == 2 : Motif) then (oui)
+    :Saisie du nouveau motif;
+    :Mise à jour du champ raison/motif;
+    :Afficher message de succès;
+else (autre)
+    :Afficher "Choix invalide";
+endif
+
+stop
+
+@enduml

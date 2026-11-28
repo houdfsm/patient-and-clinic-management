@@ -1,0 +1,45 @@
+﻿@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam shadowing false
+
+title Structures de Donnees C (Listes Simplement Chainees)
+
+class "patient" as Patient <<struct>> {
+    + ID : int {unique}
+    + nom : char[50]
+    + prenom : char[50]
+    + datenaissance : char[11]
+    + telephone : char[20]
+    + next : struct patient*
+}
+
+class "rdv" as RDV <<struct>> {
+    + numero : int {unique}
+    + ID : int {FK -> patient.ID}
+    + date : char[15]
+    + heure : char[10]
+    + raison : char[100]
+    + suivant : struct rdv*
+}
+
+' Relations recursives de listes
+Patient "1" --> "0..1" Patient : next
+RDV "1" --> "0..1" RDV : suivant
+
+' Relation logique
+Patient "1" <-- "0..*" RDV : associe a (ID)
+
+class "Fonctions_Principales" as Fct <<module>> {
+    + ajoutpatient(), modifierpatient(), supprimerpatient()
+    + rechercherPatient(), trierPatientsParNom(), display()
+    + ajoutrdv(), annulerrdv(), modifierRDV()
+    + afficherRDVJour(), afficherRDVPatient(), rechercherCreneauxDisponibles()
+    + afficherStatistiquesAvancees(), genererTicketRDV()
+    + libererListePatients(), libererListeRDV()
+}
+
+Fct ..> Patient : manipule
+Fct ..> RDV : manipule
+
+@enduml

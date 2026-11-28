@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Afficher les RDV d'un Jour Classés par Heure (afficherRDVJour)
+
+start
+
+:L'utilisateur sélectionne "Afficher les rendez-vous d'une journée";
+
+if (Liste des rendez-vous vide ?) then (oui)
+    :Afficher "Aucun rendez-vous enregistré dans la clinique";
+    stop
+else (non)
+endif
+
+repeat
+    :Saisie de la date à rechercher (JJ/MM/AAAA);
+repeat while (Format JJ/MM/AAAA valide ?) is (non)
+->oui;
+
+:Comptage préliminaire : parcours de la liste pour
+dénombrer les RDV correspondant à la date (count);
+
+if (count == 0 ?) then (oui)
+    :Afficher "Aucun rendez-vous prévu pour cette date";
+    stop
+else (non)
+endif
+
+:Allocation dynamique d'un tableau temporaire de pointeurs :
+tab = malloc(count * sizeof(rendez_vous*));
+
+:Second parcours de la liste :
+Remplissage du tableau avec les adresses des maillons correspondants;
+
+:Tri du tableau de pointeurs selon l'heure (tri à bulles) :
+Comparaison chronologique des heures avec strcmp;
+
+:Affichage des rendez-vous triés sous forme de tableau ASCII formaté :
+| RDV # | Patient ID | Heure | Motif |;
+
+:Libération du tableau temporaire : free(tab);
+
+stop
+
+@enduml

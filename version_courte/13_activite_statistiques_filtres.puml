@@ -1,0 +1,16 @@
+﻿@startuml
+start
+:Choix de l'analyse;
+if (Statistiques Globales) then (1)
+    :Parcours des listes : total patients, total RDV;
+    :Calcul age moyen, patient le plus fidele;
+    :Saisie date et calcul du taux d'occupation (%);
+elseif (Filtrer par Age) then (2)
+    :Selection tranche (Enfants, Adultes, Seniors);
+    :Parcours et affichage des patients correspondants;
+else (Filtrer par Motif)
+    :Saisie mot-cle;
+    :Parcours des RDV et affichage si motif correspond;
+endif
+stop
+@enduml

@@ -1,0 +1,111 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+
+title Diagramme de Structures de Données (Adapté au Langage C Procédural)
+
+package "Structures Dynamiques (Maillons de Listes Simplement Chaînées)" {
+
+    class "patient (struct patient)" as PatientStruct <<struct>> {
+        + ID : int {unique, > 0}
+        + nom : char[50]
+        + prenom : char[50]
+        + datenaissance : char[11] {JJ/MM/AAAA}
+        + telephone : char[20] {10 chiffres}
+        + next : struct patient*
+    }
+
+    class "rdv (struct rdv)" as RDVStruct <<struct>> {
+        + numero / num_rdv : int {unique, > 0}
+        + ID / patientID / num_patient : int {FK -> patient.ID}
+        + date : char[15] {JJ/MM/AAAA}
+        + heure : char[10] {HH:MM, 08h-18h, pas 30m}
+        + raison / motif : char[100]
+        + suivant / next / suiv : struct rdv*
+    }
+
+    note right of PatientStruct
+        <b>Liste Simplement Chaînée des Patients</b>
+        Pointeur de tête global/local :
+        <b>patient *headpatient = NULL;</b>
+        Chaque maillon pointe vers le suivant via 'next'.
+    end note
+
+    note right of RDVStruct
+        <b>Liste Simplement Chaînée des Rendez-vous</b>
+        Pointeur de tête global/local :
+        <b>rdv *headappointment = NULL;</b>
+        Les maillons sont insérés dans l'ordre chronologique.
+    end note
+}
+
+' Relations récursives de listes chaînées
+PatientStruct "1" --> "0..1" PatientStruct : next
+RDVStruct "1" --> "0..1" RDVStruct : suivant
+
+' Relation d'association logique par clé étrangère
+PatientStruct "1" <-- "0..*" RDVStruct : est associé à (via ID / patientID)
+
+package "Modules Fonctionnels (Opérations en C)" {
+
+    class "Module_Patients" as ModPatient <<module>> {
+        + ajoutpatient(head : patient**) : void
+        + afficherTableauPatients(head : patient*) : void
+        + display(head : patient*) : void
+        + trierPatientsParNom(head : patient*) : void
+        + recherpatient(current : patient*, ID : int) : patient*
+        + trouverPatient(head : patient*, ID : int) : patient*
+        + rechercherPatient(head : patient*) : void
+        + modifierpatient(head : patient*) : void
+        + supprimerpatient(head : patient**) : void
+        + libererListePatients(head : patient**) : void
+    }
+
+    class "Module_RendezVous" as ModRDV <<module>> {
+        + insererrdv(head : rdv**, nouveau : rdv*) : void
+        + detacherRdv(head : rdv**, cible : rdv*) : void
+        + trouverrdv(head : rdv*, num : int) : rdv*
+        + creneauOccupe(head : rdv*, date : char*, heure : char*) : int
+        + rdvexiste(head : rdv*, id : int, date : char*, heure : char*) : int
+        + ajoutrdv(head : rdv**, patients : patient*) : void
+        + ajoutRDVAujourdhui(head : rdv**, patients : patient*) : void
+        + proposerProchainCreneau(headRDV : rdv**, headPatient : patient*) : void
+        + menuProgrammerRDV(headRDV : rdv**, headPatient : patient*) : void
+        + annulerrdv(headrdv : rdv**) : void
+        + annulerRdvPatient(head : appointment**, patientID : int) : void
+        + modifierRDV(l_rdv : ListeRDV) : void
+        + afficherRDVJour(l_rdv : ListeRDV) : void
+        + afficherRDVPatient(l_rdv : ListeRDV) : void
+        + rechercherCreneauxDisponibles(head : rdv*, date : char*) : void
+        + libererListeRDV(head : rdv**) : void
+    }
+
+    class "Module_Analyses_Securite" as ModSec <<module>> {
+        + estBissextile(annee : int) : int
+        + joursDansMois(mois : int, annee : int) : int
+        + dateValide(dateStr : char*, dest : char*) : int
+        + dateDansLePasse(dateStr : char*, heureStr : char*) : int
+        + dateNaissanceValide(dateStr : char*, dest : char*) : int
+        + telephoneValide(tel : char*, dest : char*) : int
+        + heureValide(heureStr : char*, dest : char*) : int
+        + calculerAge(datenaissance : char*) : int
+        + filtrerPatientsParAge(head : patient*) : void
+        + filtrerRDVParMotif(headRDV : rdv*, headPatient : patient*) : void
+        + compterPatients(head : patient*) : int
+        + compterRDV(head : rdv*) : int
+        + compterRDVParDate(head : rdv*, date : char*) : int
+        + afficherStatistiquesAvancees(listeP : patient*, listeR : rdv*) : void
+        + genererTicketRDV(headRDV : rdv*, headPatient : patient*) : void
+        + quitterProgramme(listeP : patient**, listeR : rdv**) : void
+    }
+}
+
+ModPatient ..> PatientStruct : Manipule
+ModRDV ..> RDVStruct : Manipule
+ModRDV ..> PatientStruct : Vérifie existence patient
+ModSec ..> PatientStruct : Analyse & Filtre
+ModSec ..> RDVStruct : Analyse & Filtre
+
+@enduml

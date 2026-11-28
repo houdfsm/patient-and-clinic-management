@@ -1,0 +1,15 @@
+﻿@startuml
+start
+:Choix du mode (Date libre / Aujourd'hui / Prochain creneau);
+:Determination date et heure valides;
+:Verification existence du patient et unicite numero RDV;
+if (Creneau deja occupe a cette date/heure ?) then (oui)
+    :Afficher erreur "Creneau deja reserve";
+    stop
+endif
+:nouveau = malloc(sizeof(rdv));
+:Initialisation des champs (ID, Date, Heure, Motif);
+:Insertion chronologique ordonnee dans la liste (cleDate, cleHeure);
+:Afficher confirmation de reservation;
+stop
+@enduml

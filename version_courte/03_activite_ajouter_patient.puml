@@ -1,0 +1,13 @@
+@startuml
+start
+:Saisie ID;
+if (ID <= 0 ou existe deja ?) then (oui)
+    :Afficher erreur;
+    stop
+endif
+:Saisie & validation (Nom, Prenom, Date Naiss, Tel 10 chiffres);
+:Allocation dynamique : newpatient = malloc(sizeof(patient));
+:Insertion en tete (newpatient->next = *head, *head = newpatient);
+:Afficher succes avec age calcule;
+stop
+@enduml

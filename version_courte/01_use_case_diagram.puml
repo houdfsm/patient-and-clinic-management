@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+left to right direction
+
+actor "Secrétaire Médicale" as User
+
+rectangle "Gestion Clinique & Rendez-vous" {
+    usecase "Gérer les Patients\n(Ajout, Modif, Suppression, Recherche)" as UC_Patients
+    usecase "Programmer un RDV\n(Libre, Aujourd'hui, Prochain créneau)" as UC_AddRDV
+    usecase "Gérer les RDV existants\n(Annuler, Modifier)" as UC_ManageRDV
+    usecase "Consulter les plannings\n(Par jour, Par patient, Créneaux libres)" as UC_Consult
+    usecase "Statistiques & Filtres\n(Démographie, Taux d'occupation, Filtres)" as UC_Stats
+    usecase "Générer Ticket RDV" as UC_Ticket
+    usecase "Quitter & Libérer Mémoire" as UC_Quit
+}
+
+User --> UC_Patients
+User --> UC_AddRDV
+User --> UC_ManageRDV
+User --> UC_Consult
+User --> UC_Stats
+User --> UC_Ticket
+User --> UC_Quit
+@enduml

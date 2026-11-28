@@ -1,0 +1,21 @@
+﻿@startuml
+start
+:Saisie numero de RDV;
+:Recherche du maillon;
+if (RDV trouve ?) then (non)
+    :Afficher erreur "Introuvable";
+    stop
+endif
+if (Modifier Date/Heure ?) then (oui)
+    :Verifier que le nouveau creneau est libre;
+    if (Creneau occupe ?) then (oui)
+        :Afficher erreur;
+        stop
+    endif
+    :Mettre a jour date et heure;
+else (Modifier motif)
+    :Mettre a jour la raison;
+endif
+:Afficher succes;
+stop
+@enduml

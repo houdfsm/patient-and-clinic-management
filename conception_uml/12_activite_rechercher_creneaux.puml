@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Rechercher les Créneaux Disponibles (rechercherCreneauxDisponibles)
+
+start
+
+:L'utilisateur sélectionne "Rechercher les créneaux disponibles";
+:Saisie de la date à examiner (JJ/MM/AAAA);
+:Initialisation du compteur nb_libres = 0;
+:Affichage de l'en-tête du planning;
+
+:Initialisation de la boucle horaire :
+h = 8 (heure_debut);
+
+while (h <= 18 (heure_fin) ?) is (vrai)
+    :m = 0;
+    while (m < 60) is (vrai)
+        if (h == 18 && m > 0) then (dépassé)
+            break
+        endif
+        :Formatage de la chaîne créneau "HH:MM";
+        :Initialisation occupe = 0;
+        :Parcours de la liste chaînée des RDV;
+        
+        while (courant != NULL)
+            if (courant->date == date && courant->heure == creneau) then (collision)
+                :occupe = 1;
+                break
+            endif
+            :courant = courant->suivant;
+        endwhile
+
+        if (occupe == 0 ?) then (libre)
+            :Afficher "  [LIBRE]   HH:MM";
+            :nb_libres++;
+        else (occupé)
+            :Afficher "  [OCCUPE]  HH:MM";
+        endif
+
+        :m = m + 30;
+    endwhile
+    :h = h + 1;
+endwhile
+
+:Afficher récapitulatif :
+"Nombre de créneaux disponibles sur 21 créneaux possibles";
+
+stop
+
+@enduml

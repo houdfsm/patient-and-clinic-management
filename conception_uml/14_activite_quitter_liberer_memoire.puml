@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Quitter et Libérer la Mémoire (quitterProgramme)
+
+start
+
+:L'utilisateur sélectionne "Quitter le programme";
+:Afficher message "Libération de la mémoire dynamique...";
+
+partition "Désallocation Liste des Patients (libererListePatients)" {
+    :courant = *listePatients;
+    while (courant != NULL ?) is (vrai)
+        :suivant = courant->next;
+        :Désallocation : free(courant);
+        :courant = suivant;
+    endwhile
+    :*listePatients = NULL;
+}
+
+partition "Désallocation Liste des Rendez-vous (libererListeRDV)" {
+    :courant = *listeRDV;
+    while (courant != NULL ?) is (vrai)
+        :suivant = courant->suivant;
+        :Désallocation : free(courant);
+        :courant = suivant;
+    endwhile
+    :*listeRDV = NULL;
+}
+
+:Afficher confirmation :
+"Mémoire libérée avec succès (Aucune fuite de mémoire)";
+:Afficher message de fin : "Au revoir et à bientôt !";
+:Terminer le programme (return 0);
+
+stop
+
+@enduml

@@ -59,8 +59,7 @@ int memeTexte(const char *a, const char *b) {
     return *a == *b;
 }
 
-// OPTION : Validation du calendrier et des annees bissextiles
-
+// Fonctions de validation du calendrier et des annees bissextiles
 int estBissextile(int annee) {
     return (annee % 4 == 0 && annee % 100 != 0) || (annee % 400 == 0);
 }
@@ -94,8 +93,7 @@ int dateValide(const char *dateStr, char *dest) {
     return 1;
 }
 
-// OPTION : Calcul automatique de l'age a partir de la date de naissance
-
+// Calcul automatique de l'age a partir de la date de naissance
 int calculerAge(const char *datenaissance) {
     int jour, mois, annee;
     if (sscanf(datenaissance, "%d/%d/%d", &jour, &mois, &annee) != 3) return 0;
@@ -113,8 +111,7 @@ int calculerAge(const char *datenaissance) {
     return (age >= 0) ? age : 0;
 }
 
-// OPTION : Verification des dates dans le passe
-
+// Verification des dates dans le passe
 int dateDansLePasse(const char *dateStr, const char *heureStr) {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
@@ -142,8 +139,7 @@ int dateDansLePasse(const char *dateStr, const char *heureStr) {
     return 0;
 }
 
-// OPTION : Validation de la date de naissance (non future)
-
+// Validation de la date de naissance (non future et annee >= 1900)
 int dateNaissanceValide(const char *dateStr, char *dest) {
     if (!dateValide(dateStr, dest)) return 0;
 
@@ -165,8 +161,7 @@ int dateNaissanceValide(const char *dateStr, char *dest) {
     return 1;
 }
 
-// OPTION : Validation du telephone (10 chiffres)
-
+// Validation du numero de telephone (exactement 10 chiffres)
 int telephoneValide(const char *tel, char *dest) {
     if (strlen(tel) != 10) return 0;
     for (int i = 0; i < 10; i++) {
@@ -176,8 +171,7 @@ int telephoneValide(const char *tel, char *dest) {
     return 1;
 }
 
-// OPTION : Validation de l'heure et des creneaux horaires
-
+// Validation de l'heure et des creneaux horaires (8h-18h par pas de 30 min)
 int heureValide(const char *heureStr, char *dest) {
     if (strlen(heureStr) != 5) return 0;
     if (heureStr[2] != ':') return 0;
@@ -300,8 +294,7 @@ rdv *trouverrdv(rdv *head, int num) {
     return NULL;
 }
 
-// OPTION : Verification de disponibilite du creneau
-
+// Verification de disponibilite du creneau
 int creneauOccupe(rdv *head, const char *date, const char *heure) {
     rdv *current = head;
     while (current != NULL) {
@@ -324,8 +317,11 @@ int rdvexiste(rdv *head, int id, const char *date, const char *heure) {
     return 0;
 }
 
-// GESTION DES PATIENTS
+// ========================================================================
+// [ GESTION DES PATIENTS ]
+// ========================================================================
 
+// 1. Ajouter un nouveau patient
 void ajoutpatient(patient **head) {
     printf("\n--- AJOUTER UN NOUVEAU PATIENT ---\n");
     patient *newpatient = malloc(sizeof(patient));
@@ -374,8 +370,7 @@ void ajoutpatient(patient **head) {
            newpatient->ID, newpatient->nom, newpatient->prenom, calculerAge(newpatient->datenaissance));
 }
 
-// OPTION : Affichage sous forme de tableau formate avec age
-
+// Sous-fonction (Option 2) : Affichage sous forme de tableau formate avec age
 void afficherTableauPatients(patient *head) {
     if (head == NULL) {
         printf("\n  [i] Aucun patient enregistre dans la clinique.\n");
@@ -394,8 +389,7 @@ void afficherTableauPatients(patient *head) {
     printf("+-----+----------------------+----------------------+-----+------------+------------+\n");
 }
 
-// OPTION : Tri des patients par ordre alphabetique (A-Z) directement sur la liste chainee
-
+// Sous-fonction (Option 2) : Tri des patients par ordre alphabetique (A-Z) sur la liste chainee
 void trierPatientsParNom(patient *head) {
     if (head == NULL || head->next == NULL) {
         printf("\n  [i] Liste vide ou ne contenant qu'un seul patient (deja triee).\n");
@@ -441,6 +435,7 @@ void trierPatientsParNom(patient *head) {
     afficherTableauPatients(head);
 }
 
+// 2. Afficher la liste des patients (avec option de tri A-Z)
 void display(patient *head) {
     afficherTableauPatients(head);
     if (head != NULL && head->next != NULL) {
@@ -452,8 +447,7 @@ void display(patient *head) {
     }
 }
 
-// OPTION : Rechercher un patient (Detection automatique : par ID ou par Nom)
-
+// 3. Rechercher un patient (ID ou Nom - auto-detecte)
 void rechercherPatient(patient *head) {
     if (head == NULL) {
         printf("\n  [!] Aucun patient enregistre.\n");
@@ -532,6 +526,7 @@ void rechercherPatient(patient *head) {
     }
 }
 
+// 4. Modifier les informations d'un patient
 void modifierpatient(patient *head) {
     if (head == NULL) {
         printf("\n  [!] Aucun patient a modifier dans la liste.\n");
@@ -577,6 +572,7 @@ void modifierpatient(patient *head) {
     printf("\n  [+] Dossier du patient #%d mis a jour avec succes !\n", result->ID);
 }
 
+// Sous-fonction (Option 5) : Annulation en cascade des rendez-vous d'un patient
 void annulerRdvPatient(appointment **head, int patientID) {
     appointment *current = *head;
     appointment *previous = NULL;
@@ -598,6 +594,7 @@ void annulerRdvPatient(appointment **head, int patientID) {
     }
 }
 
+// 5. Supprimer le dossier d'un patient
 void supprimerpatient(patient **head) {
     if (*head == NULL) {
         printf("\n  [!] Aucun patient a supprimer.\n");
@@ -633,8 +630,11 @@ void supprimerpatient(patient **head) {
     printf("\n  [-] Patient #%d (%s) et ses rendez-vous supprimes avec succes !\n", ID, nomTemp);
 }
 
-// GESTION DES RENDEZ-VOUS
+// ========================================================================
+// [ GESTION DES RENDEZ-VOUS ]
+// ========================================================================
 
+// Sous-fonction : Insertion ordonnee d'un rendez-vous par date et heure
 void insererrdv(rdv **head, rdv *nouveau) {
     int kd = cleDate(nouveau->date), kh = cleHeure(nouveau->heure);
     if (*head == NULL || kd < cleDate((*head)->date) || (kd == cleDate((*head)->date) && kh < cleHeure((*head)->heure))) {
@@ -650,6 +650,7 @@ void insererrdv(rdv **head, rdv *nouveau) {
     current->suivant = nouveau;
 }
 
+// Sous-fonction : Detachement d'un noeud rendez-vous de la liste
 void detacherRdv(rdv **head, rdv *cible) {
     rdv *current = *head, *prev = NULL;
     while (current != NULL && current != cible) {
@@ -662,6 +663,7 @@ void detacherRdv(rdv **head, rdv *cible) {
     current->suivant = NULL;
 }
 
+// Sous-fonction (Option 6) : Programmer un rendez-vous (Date et heure libres)
 void ajoutrdv(rdv **head, patient *patients) {
     if (patients == NULL) {
         printf("\n  [!] Aucun patient enregistre. Veuillez d'abord ajouter un patient.\n");
@@ -720,8 +722,7 @@ void ajoutrdv(rdv **head, patient *patients) {
            nouveau->numero, p->nom, p->prenom, nouveau->date, nouveau->heure);
 }
 
-// OPTION : Ajout rapide d'un rendez-vous pour aujourd'hui
-
+// Sous-fonction (Option 6) : Ajout rapide d'un rendez-vous pour aujourd'hui
 void ajoutRDVAujourdhui(rdv **head, patient *patients) {
     if (patients == NULL) {
         printf("\n  [!] Aucun patient enregistre. Veuillez d'abord ajouter un patient.\n");
@@ -784,8 +785,7 @@ void ajoutRDVAujourdhui(rdv **head, patient *patients) {
            nouveau->numero, p->nom, p->prenom, nouveau->heure);
 }
 
-// OPTION : Proposition intelligente du prochain creneau libre (Smart Booking)
-
+// Sous-fonction (Option 6) : Proposition du prochain creneau libre (Smart Booking)
 void proposerProchainCreneau(rdv **headRDV, patient *headPatient) {
     if (headPatient == NULL) {
         printf("\n  [!] Aucun patient enregistre. Veuillez d'abord ajouter un patient.\n");
@@ -858,8 +858,7 @@ void proposerProchainCreneau(rdv **headRDV, patient *headPatient) {
            numRDV, p->nom, p->prenom, date, creneauTrouve);
 }
 
-// OPTION : Menu pour programmer un rendez-vous (Libre, Aujourd'hui, Prochain creneau)
-
+// 6. Programmer un rendez-vous (Libre / Aujourd'hui / Creneau suggere)
 void menuProgrammerRDV(rdv **headRDV, patient *headPatient) {
     if (headPatient == NULL) {
         printf("\n  [!] Aucun patient enregistre. Veuillez d'abord ajouter un patient.\n");
@@ -883,6 +882,7 @@ void menuProgrammerRDV(rdv **headRDV, patient *headPatient) {
     }
 }
 
+// 7. Annuler un rendez-vous
 void annulerrdv(rdv **headrdv) {
     if (*headrdv == NULL) {
         printf("\n  [!] Aucun rendez-vous a annuler dans la liste.\n");
@@ -900,8 +900,8 @@ void annulerrdv(rdv **headrdv) {
     free(cible);
     printf("\n  [-] Rendez-vous #%d annule avec succes !\n", num);
 }
-// part emy
 
+// 8. Modifier un rendez-vous existant
 void modifierRDV(ListeRDV l_rdv) {
     if (l_rdv == NULL) {
         printf("\n  [!] Aucun rendez-vous enregistre.\n");
@@ -959,6 +959,7 @@ void modifierRDV(ListeRDV l_rdv) {
     }
 }
 
+// 9. Afficher les rendez-vous d'une journee (classes par heure)
 void afficherRDVJour(ListeRDV l_rdv) {
     if (l_rdv == NULL) {
         printf("\n  [i] Aucun rendez-vous enregistre dans la clinique.\n");
@@ -1014,6 +1015,7 @@ void afficherRDVJour(ListeRDV l_rdv) {
     free(tab);
 }
 
+// 10. Afficher l'historique des RDV d'un patient
 void afficherRDVPatient(ListeRDV l_rdv) {
     if (l_rdv == NULL) {
         printf("\n  [i] Aucun rendez-vous enregistre dans la clinique.\n");
@@ -1065,8 +1067,7 @@ void afficherRDVPatient(ListeRDV l_rdv) {
     free(tab);
 }
 
-// OPTION : Generation d'un ticket de rendez-vous (Ecran et Fichier texte)
-
+// 12. Generer un ticket de rendez-vous (Ecran & Fichier)
 void genererTicketRDV(rdv *headRDV, patient *headPatient) {
     if (headRDV == NULL) {
         printf("\n  [i] Aucun rendez-vous enregistre dans la clinique.\n");
@@ -1137,8 +1138,7 @@ void genererTicketRDV(rdv *headRDV, patient *headPatient) {
     }
 }
 
-// OPTION : Filtrage avance des patients par tranche d'age
-
+// Sous-fonction (Option 13) : Filtrer les patients par tranche d'age
 void filtrerPatientsParAge(patient *head) {
     if (head == NULL) {
         printf("\n  [i] Aucun patient enregistre.\n");
@@ -1182,8 +1182,7 @@ void filtrerPatientsParAge(patient *head) {
     printf("Total trouve : %d patient(s) dans cette tranche.\n", count);
 }
 
-// OPTION : Filtrage des rendez-vous par mot-cle du motif
-
+// Sous-fonction (Option 13) : Filtrer les rendez-vous par mot-cle du motif
 void filtrerRDVParMotif(rdv *headRDV, patient *headPatient) {
     if (headRDV == NULL) {
         printf("\n  [i] Aucun rendez-vous enregistre.\n");
@@ -1222,8 +1221,7 @@ void filtrerRDVParMotif(rdv *headRDV, patient *headPatient) {
     printf("Total trouve : %d rendez-vous correspondant au motif \"%s\".\n", count, motCle);
 }
 
-// PARTIE 10 : Rechercher les creneaux disponibles
-
+// 11. Rechercher les creneaux disponibles pour une date
 void rechercherCreneauxDisponibles(rdv *head, const char *date) {
     int h, m, occupe, nb_libres = 0;
     rdv *courant;
@@ -1263,8 +1261,11 @@ void rechercherCreneauxDisponibles(rdv *head, const char *date) {
     printf("========================================\n");
 }
 
-// PARTIE 11 : Calculer des statistiques
+// ========================================================================
+// [ STATISTIQUES & ANALYSES ]
+// ========================================================================
 
+// Sous-fonctions (Option 13) : Fonctions de comptage pour statistiques
 int compterPatients(patient *head) {
     int compteur = 0;
     patient *courant = head;
@@ -1296,8 +1297,7 @@ int compterRDVParDate(rdv *head, const char *date) {
     return compteur;
 }
 
-// OPTION : Statistiques avancees de la clinique (Demographie, Taux, Frequence)
-
+// Sous-fonction (Option 13) : Statistiques avancees de la clinique (Demographie, Taux, Frequence)
 void afficherStatistiquesAvancees(patient *listePatients, rdv *listeRDV) {
     printf("\n========================================================================\n");
     printf("                  STATISTIQUES AVANCEES DE LA CLINIQUE                  \n");
@@ -1369,8 +1369,7 @@ void afficherStatistiquesAvancees(patient *listePatients, rdv *listeRDV) {
     printf("========================================================================\n");
 }
 
-// OPTION : Menu des statistiques et des filtres de la clinique
-
+// 13. Statistiques et filtres (Demographie, Taux, Filtres age/motif)
 void menuStatistiquesEtFiltres(patient *headPatient, rdv *headRDV) {
     printf("\n--- STATISTIQUES & ANALYSES ---\n");
     printf("1. Statistiques globales & Demographie (Age moyen, Taux d'occupation, etc.)\n");
@@ -1390,8 +1389,7 @@ void menuStatistiquesEtFiltres(patient *headPatient, rdv *headRDV) {
     }
 }
 
-// PARTIE 12 : Quitter le programme (liberer la memoire)
-
+// Sous-fonctions (Option 14) : Liberation de la memoire dynamique
 void libererListePatients(patient **head) {
     patient *courant = *head;
     patient *suiv;
@@ -1414,6 +1412,7 @@ void libererListeRDV(rdv **head) {
     *head = NULL;
 }
 
+// 14. Quitter le programme (liberer la memoire)
 void quitterProgramme(patient **listePatients, rdv **listeRDV) {
     printf("\n========================================\n");
     printf("  Liberation de la memoire dynamique...\n");
@@ -1447,8 +1446,7 @@ void afficherPresentation(void) {
     lire(buf, sizeof(buf));
 }
 
-// OPTION : Menu principal interactif et ergonomique
-
+// Affichage du menu principal interactif
 void afficherMenu(void) {
     printf("\n");
     printf("========================================================================\n");
@@ -1475,8 +1473,10 @@ void afficherMenu(void) {
     printf("  Entrez votre choix [1-14] : ");
 }
 
+// ========================================================================
 // PROGRAMME PRINCIPAL
-// PROGRAMME PRINCIPALggg
+// ========================================================================
+
 int main(void) {
     patient *headpatient = NULL;
     int choix;
@@ -1488,36 +1488,59 @@ int main(void) {
         choix = lireEntier();
 
         switch (choix) {
+            // [ GESTION DES PATIENTS ]
+            // 1. Ajouter un nouveau patient
             case 1:
                 ajoutpatient(&headpatient);
                 break;
+
+            // 2. Afficher la liste des patients (avec option de tri A-Z)
             case 2:
                 display(headpatient);
                 break;
+
+            // 3. Rechercher un patient (ID ou Nom - auto-detecte)
             case 3:
                 rechercherPatient(headpatient);
                 break;
+
+            // 4. Modifier les informations d'un patient
             case 4:
                 modifierpatient(headpatient);
                 break;
+
+            // 5. Supprimer le dossier d'un patient
             case 5:
                 supprimerpatient(&headpatient);
                 break;
+
+            // [ GESTION DES RENDEZ-VOUS ]
+            // 6. Programmer un rendez-vous (Libre / Aujourd'hui / Creneau suggere)
             case 6:
                 menuProgrammerRDV(&headappointment, headpatient);
                 break;
+
+            // 7. Annuler un rendez-vous
             case 7:
                 annulerrdv(&headappointment);
                 break;
+
+            // 8. Modifier un rendez-vous existant
             case 8:
                 modifierRDV(headappointment);
                 break;
+
+            // 9. Afficher les rendez-vous d'une journee (classes par heure)
             case 9:
                 afficherRDVJour(headappointment);
                 break;
+
+            // 10. Afficher l'historique des RDV d'un patient
             case 10:
                 afficherRDVPatient(headappointment);
                 break;
+
+            // 11. Rechercher les creneaux disponibles pour une date
             case 11: {
                 char date[15];
                 printf("\n--- RECHERCHER LES CRENEAUX DISPONIBLES ---\n");
@@ -1525,15 +1548,23 @@ int main(void) {
                 rechercherCreneauxDisponibles(headappointment, date);
                 break;
             }
+
+            // 12. Generer un ticket de rendez-vous (Ecran & Fichier)
             case 12:
                 genererTicketRDV(headappointment, headpatient);
                 break;
+
+            // [ STATISTIQUES & ANALYSES ]
+            // 13. Statistiques et filtres (Demographie, Taux, Filtres age/motif)
             case 13:
                 menuStatistiquesEtFiltres(headpatient, headappointment);
                 break;
+
+            // 14. Quitter le programme (liberer la memoire)
             case 14:
                 quitterProgramme(&headpatient, &headappointment);
                 break;
+
             default:
                 printf("\n  [!] Choix invalide ! Veuillez saisir un nombre entre 1 et 14.\n");
                 break;

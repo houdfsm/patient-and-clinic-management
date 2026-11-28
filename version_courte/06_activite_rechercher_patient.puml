@@ -1,0 +1,15 @@
+﻿@startuml
+start
+:Saisie libre (saisie);
+if (Saisie est un nombre ?) then (oui : Recherche ID)
+    :Recherche par ID unique;
+    :Afficher la fiche du patient (ou introuvable);
+else (non : Recherche Nom)
+    :Parcours et comptage des correspondances;
+    if (Plusieurs homonymes ?) then (oui)
+        :Afficher la liste et demander l'ID exact;
+    endif
+    :Afficher la fiche complete;
+endif
+stop
+@enduml

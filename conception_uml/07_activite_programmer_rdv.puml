@@ -1,0 +1,96 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Programmer un Rendez-vous (menuProgrammerRDV)
+
+start
+
+:L'utilisateur sélectionne "Programmer un rendez-vous";
+
+if (Liste des patients vide ?) then (oui)
+    :Afficher "Veuillez d'abord ajouter un patient";
+    stop
+else (non)
+endif
+
+:Afficher le sous-menu des modes de programmation :
+1. Choisir date et heure (Date libre)
+2. Ajout rapide (Aujourd'hui)
+3. Trouver le prochain créneau disponible (Automatique);
+
+:Saisie du choix du mode;
+
+if (Mode == 3 : Prochain créneau automatique ?) then (oui)
+    :Saisie de la date souhaitée;
+    :Recherche du premier créneau libre non passé entre 08h et 18h;
+    if (Créneau trouvé ?) then (oui)
+        :Afficher créneau trouvé et demander confirmation;
+        if (Utilisateur confirme ?) then (non)
+            :Annuler opération;
+            stop
+        else (oui)
+            :Fixer date et heure trouvées;
+        endif
+    else (non)
+        :Afficher "Aucun créneau disponible pour cette date";
+        stop
+    endif
+elseif (Mode == 2 : Ajout rapide aujourd'hui ?) then (oui)
+    :Récupérer la date du jour système via time(NULL);
+    :Fixer la date à aujourd'hui;
+    repeat
+        :Saisie de l'heure du RDV (HH:MM);
+        :Validation créneau (08h-18h, pas 30 min, non passé);
+    repeat while (Heure valide ?) is (non)
+    ->oui;
+else (Mode 1 : Date libre)
+    repeat
+        :Saisie de la date du RDV (JJ/MM/AAAA);
+        :Validation calendrier réel & date non passée;
+    repeat while (Date valide ?) is (non)
+    ->oui;
+
+    repeat
+        :Saisie de l'heure du RDV (HH:MM);
+        :Validation créneau (08h-18h, pas 30 min, non passé si aujourd'hui);
+    repeat while (Heure valide ?) is (non)
+    ->oui;
+endif
+
+:Saisie de l'ID du patient concerné;
+if (Patient existe dans la liste des patients ?) then (non)
+    :Afficher erreur "Patient introuvable";
+    stop
+else (oui)
+endif
+
+:Saisie du numéro unique de RDV;
+if (Numéro <= 0 ou existe déjà dans headappointment ?) then (oui)
+    :Afficher erreur "Numéro invalide ou existant";
+    stop
+else (non)
+endif
+
+if (Créneau déjà occupé à cette date et heure ?) then (oui)
+    :Afficher erreur "Ce créneau est déjà réservé";
+    stop
+else (non)
+endif
+
+:Saisie du motif de consultation;
+:Allocation mémoire : malloc(sizeof(rdv));
+:Initialisation des champs du nouveau maillon RDV;
+
+:Insertion chronologique ordonnée dans headappointment (insererrdv);
+
+note right
+    Comparaison avec cleDate (AAAA*10000 + MM*100 + JJ)
+    et cleHeure (HH*60 + MM) pour insérer au bon endroit.
+end note
+
+:Afficher message de confirmation de réservation;
+
+stop
+
+@enduml

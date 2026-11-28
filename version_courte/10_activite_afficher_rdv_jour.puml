@@ -1,0 +1,15 @@
+﻿@startuml
+start
+:Saisie de la date;
+:Compter les RDV prevus a cette date (count);
+if (count == 0 ?) then (oui)
+    :Afficher "Aucun RDV pour ce jour";
+    stop
+endif
+:Allouer tableau temporaire : tab = malloc(count * sizeof(rdv*));
+:Copier les adresses des maillons correspondants dans tab;
+:Trier tab selon l'heure (tri a bulles);
+:Afficher le tableau formate;
+:free(tab);
+stop
+@enduml

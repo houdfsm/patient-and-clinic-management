@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Supprimer un Patient (supprimerpatient)
+
+start
+
+:L'utilisateur sélectionne "Supprimer le dossier d'un patient";
+
+if (Liste des patients vide (*head == NULL) ?) then (oui)
+    :Afficher "Aucun patient à supprimer";
+    stop
+else (non)
+endif
+
+:Saisie de l'ID du patient à supprimer;
+:Parcours de la liste avec deux pointeurs (current, previous);
+
+while (current != NULL && current->ID != ID)
+    :previous = current;
+    :current = current->next;
+endwhile
+
+if (current == NULL ?) then (oui)
+    :Afficher erreur "Patient avec cet ID introuvable";
+    stop
+else (non)
+endif
+
+:Recherche et annulation de tous les rendez-vous
+du patient dans headappointment (annulerRdvPatient);
+
+note right
+    Règle d'intégrité référentielle :
+    Libération mémoire (free) de chaque maillon
+    RDV associé au patientID avant suppression
+    du dossier patient.
+end note
+
+if (previous == NULL ?) then (oui - suppression en tête)
+    :*head = current->next;
+else (non - suppression milieu/fin)
+    :previous->next = current->next;
+endif
+
+:Libération de la mémoire du patient : free(current);
+:Afficher message de succès :
+"Patient et ses rendez-vous supprimés avec succès";
+
+stop
+
+@enduml

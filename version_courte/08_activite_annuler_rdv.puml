@@ -1,0 +1,13 @@
+﻿@startuml
+start
+:Saisie numero de RDV;
+:Recherche sequentielle du maillon et de son precedent;
+if (RDV trouve ?) then (non)
+    :Afficher erreur "RDV introuvable";
+    stop
+endif
+:Detacher le maillon de la liste chainee;
+:free(rdv);
+:Afficher "Rendez-vous annule avec succes";
+stop
+@enduml

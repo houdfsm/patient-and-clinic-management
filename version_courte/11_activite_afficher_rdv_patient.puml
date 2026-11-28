@@ -1,0 +1,15 @@
+﻿@startuml
+start
+:Saisie ID patient;
+:Compter ses RDV (count);
+if (count == 0 ?) then (oui)
+    :Afficher "Aucun RDV pour ce patient";
+    stop
+endif
+:Allouer tableau temporaire : tab = malloc(count * sizeof(rdv*));
+:Copier les adresses de ses RDV dans tab;
+:Trier tab chronologiquement (Date puis Heure);
+:Afficher l'historique sous forme de tableau;
+:free(tab);
+stop
+@enduml

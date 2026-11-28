@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Statistiques & Filtres Avancés (menuStatistiquesEtFiltres)
+
+start
+
+:L'utilisateur sélectionne "Statistiques et filtres";
+:Affichage du menu des analyses :
+1. Statistiques globales & Démographie
+2. Filtrer les patients par tranche d'âge
+3. Filtrer les rendez-vous par mot-clé du motif;
+
+:Saisie du choix;
+
+if (Choix == 1 : Statistiques globales & Démographie) then (oui)
+    :Calcul du total de patients (compterPatients);
+    :Calcul du total de RDV actifs (compterRDV);
+    :Parcours de la liste des patients :
+    - Calcul de la somme des âges et calcul de l'âge moyen
+    - Recherche du patient le plus jeune et du plus âgé;
+    :Parcours croisé pour trouver le patient ayant le plus de RDV;
+    :Saisie d'une date pour analyse du taux d'occupation;
+    :Calcul du nombre de RDV prévus et du pourcentage d'occupation;
+    :Afficher le rapport statistique complet;
+
+elseif (Choix == 2 : Filtrer les patients par âge) then (oui)
+    :Choix de la tranche :
+    - Enfants (< 18 ans)
+    - Adultes (18 - 59 ans)
+    - Seniors (60+ ans)
+    - Intervalle personnalisé [min, max];
+    :Parcours de la liste des patients;
+    :Pour chaque patient, calculerAge(datenaissance);
+    if (age dans l'intervalle sélectionné ?) then (oui)
+        :Afficher la ligne patient dans le tableau ASCII;
+        :Incrémenter compteur;
+    endif
+    :Afficher le total de patients correspondants;
+
+elseif (Choix == 3 : Filtrer les rendez-vous par motif) then (oui)
+    :Saisie du mot-clé recherché (ex: "urgence", "contrôle");
+    :Parcours de la liste des rendez-vous;
+    :Conversion minuscule et recherche par sous-chaîne (strstr);
+    if (Mot-clé trouvé dans courant->raison ?) then (oui)
+        :Recherche du nom du patient associé par son ID;
+        :Afficher le RDV dans le tableau ASCII filtré;
+        :Incrémenter compteur;
+    endif
+    :Afficher le nombre de rendez-vous correspondants;
+
+else (autre)
+    :Afficher "Choix invalide";
+endif
+
+stop
+
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Rechercher un Patient (Auto-détection ID vs Nom)
+
+start
+
+:L'utilisateur sélectionne "Rechercher un patient";
+
+if (Liste des patients vide ?) then (oui)
+    :Afficher "Aucun patient enregistré";
+    stop
+else (non)
+endif
+
+:Saisie d'une chaîne libre (saisie);
+:Analyse de la chaîne caractère par caractère;
+
+if (Tous les caractères sont des chiffres (isdigit) ?) then (oui : Recherche par ID)
+    :Conversion de la chaîne en entier : id = atoi(saisie);
+    :Parcours séquentiel de la liste par ID;
+    if (Patient trouvé ?) then (oui)
+        :Afficher la fiche détaillée du patient
+        (ID, Nom, Prénom, Âge calculé, Date Naiss, Tel);
+    else (non)
+        :Afficher "Aucun patient trouvé avec cet ID";
+    endif
+else (non : Recherche par Nom)
+    :Parcours séquentiel en comparant avec memeTexte(current->nom, saisie);
+    :Comptabilisation du nombre de correspondances (compteur);
+
+    if (compteur == 0 ?) then (oui)
+        :Afficher "Aucun patient trouvé avec ce nom";
+    elseif (compteur == 1 ?) then (oui - Homonyme unique)
+        :Afficher la fiche complète du patient;
+    else (plusieurs patients portent ce nom)
+        :Afficher la liste des patients trouvés avec leurs IDs;
+        :Demander à l'utilisateur de saisir l'ID exact recherché;
+        :Rechercher le patient correspondant par cet ID;
+        if (Patient validé ?) then (oui)
+            :Afficher la fiche complète sélectionnée;
+        else (non)
+            :Afficher "ID invalide ou ne correspondant pas";
+        endif
+    endif
+endif
+
+stop
+
+@enduml

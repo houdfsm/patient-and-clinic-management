@@ -1,0 +1,16 @@
+﻿@startuml
+start
+:Saisie de la date;
+:Boucle de 08:00 a 18:00 (par pas de 30 min);
+while (Pour chaque creneau ?) is (creneau suivant)
+    :Verifier presence dans la liste des RDV;
+    if (Trouve ?) then (oui)
+        :Afficher [OCCUPE] HH:MM;
+    else (non)
+        :Afficher [LIBRE]  HH:MM;
+        :Incrementer nb_libres;
+    endif
+endwhile
+:Afficher total des creneaux disponibles;
+stop
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Afficher l'Historique d'un Patient (afficherRDVPatient)
+
+start
+
+:L'utilisateur sélectionne "Afficher les RDV d'un patient";
+
+if (Liste des rendez-vous vide ?) then (oui)
+    :Afficher "Aucun rendez-vous enregistré";
+    stop
+else (non)
+endif
+
+:Saisie de l'ID du patient concerné;
+:Parcours de la liste pour dénombrer ses RDV (count);
+
+if (count == 0 ?) then (oui)
+    :Afficher "Ce patient n'a aucun rendez-vous enregistré";
+    stop
+else (non)
+endif
+
+:Allocation dynamique d'un tableau temporaire de pointeurs :
+tab = malloc(count * sizeof(rendez_vous*));
+
+:Parcours de la liste et copie des adresses des maillons
+appartenant à ce patient dans tab;
+
+:Tri chronologique complet du tableau de pointeurs :
+1. Comparaison des dates (cleDate ou strcmp)
+2. En cas d'égalité, comparaison des heures (cleHeure ou strcmp);
+
+:Affichage de l'historique chronologique sous forme de tableau ASCII formaté :
+| RDV # | Date | Heure | Motif |;
+
+:Libération du tableau temporaire : free(tab);
+
+stop
+
+@enduml

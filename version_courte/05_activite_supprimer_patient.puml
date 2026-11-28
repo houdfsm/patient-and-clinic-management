@@ -1,0 +1,14 @@
+﻿@startuml
+start
+:Saisie ID a supprimer;
+:Recherche du patient et de son predecesseur;
+if (Patient trouve ?) then (non)
+    :Afficher erreur "Introuvable";
+    stop
+endif
+:Supprimer et liberer tous ses RDV associes (free);
+:Detacher le maillon patient de la liste;
+:free(patient);
+:Afficher message de confirmation;
+stop
+@enduml

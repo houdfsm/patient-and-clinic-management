@@ -1,0 +1,23 @@
+﻿@startuml
+start
+:Afficher "Liberation de la memoire...";
+partition "Liberation Patients" {
+    while (courant != NULL ?) is (vrai)
+        :suivant = courant->next;
+        :free(courant);
+        :courant = suivant;
+    endwhile
+    :*listePatients = NULL;
+}
+partition "Liberation Rendez-vous" {
+    while (courant != NULL ?) is (vrai)
+        :suivant = courant->suivant;
+        :free(courant);
+        :courant = suivant;
+    endwhile
+    :*listeRDV = NULL;
+}
+:Afficher "Memoire liberee avec succes";
+:Fin du programme (exit);
+stop
+@enduml

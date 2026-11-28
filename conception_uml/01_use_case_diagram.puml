@@ -1,0 +1,91 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam actorStyle awesome
+
+title Diagramme de Cas d'Utilisation - Gestion des Patients et Rendez-vous
+
+actor "Secrétaire Médicale /\nPersonnel de la Clinique" as User
+
+rectangle "Système de Gestion de la Clinique" {
+
+    package "Module Gestion des Patients" {
+        usecase "Ajouter un nouveau patient" as UC_AddPatient
+        usecase "Afficher la liste des patients" as UC_ListPatients
+        usecase "Trier les patients par ordre alphabétique" as UC_SortPatients
+        usecase "Rechercher un patient (Auto-détection)" as UC_SearchPatient
+        usecase "Rechercher par ID" as UC_SearchID
+        usecase "Rechercher par Nom" as UC_SearchName
+        usecase "Modifier un dossier patient" as UC_ModPatient
+        usecase "Supprimer un dossier patient" as UC_DelPatient
+        usecase "Annuler rendez-vous associés" as UC_CascadeDel
+    }
+
+    package "Module Gestion des Rendez-vous" {
+        usecase "Programmer un rendez-vous" as UC_AddRDV
+        usecase "Date et heure libres" as UC_RDVFree
+        usecase "Ajout rapide (Aujourd'hui)" as UC_RDVToday
+        usecase "Suggestion prochain créneau libre" as UC_SmartBooking
+        usecase "Annuler un rendez-vous" as UC_CancelRDV
+        usecase "Modifier un rendez-vous existant" as UC_ModRDV
+        usecase "Afficher les rendez-vous d'une journée" as UC_DailyRDV
+        usecase "Afficher l'historique d'un patient" as UC_PatientRDV
+        usecase "Rechercher les créneaux disponibles" as UC_CheckSlots
+        usecase "Vérifier collision de créneau" as UC_CollisionCheck
+    }
+
+    package "Module Analyses, Filtres & Documents" {
+        usecase "Consulter les statistiques & filtres" as UC_StatsMenu
+        usecase "Statistiques globales & Démographie" as UC_Demographics
+        usecase "Filtrer les patients par tranche d'âge" as UC_FilterAge
+        usecase "Filtrer les rendez-vous par motif" as UC_FilterMotif
+        usecase "Générer et exporter un ticket de RDV" as UC_PrintTicket
+    }
+
+    package "Module Système & Mémoire" {
+        usecase "Quitter l'application" as UC_Quit
+        usecase "Désallouer toute la mémoire dynamique" as UC_FreeMemory
+    }
+}
+
+' Relations Acteur -> Cas d'utilisation
+User --> UC_AddPatient
+User --> UC_ListPatients
+User --> UC_SearchPatient
+User --> UC_ModPatient
+User --> UC_DelPatient
+
+User --> UC_AddRDV
+User --> UC_CancelRDV
+User --> UC_ModRDV
+User --> UC_DailyRDV
+User --> UC_PatientRDV
+User --> UC_CheckSlots
+
+User --> UC_StatsMenu
+User --> UC_PrintTicket
+User --> UC_Quit
+
+' Relations internes <<extend>> et <<include>>
+UC_ListPatients <.. UC_SortPatients : <<extend>>
+
+UC_SearchPatient <.. UC_SearchID : <<extend>>
+UC_SearchPatient <.. UC_SearchName : <<extend>>
+
+UC_DelPatient ..> UC_CascadeDel : <<include>>
+
+UC_AddRDV <.. UC_RDVFree : <<extend>>
+UC_AddRDV <.. UC_RDVToday : <<extend>>
+UC_AddRDV <.. UC_SmartBooking : <<extend>>
+UC_AddRDV ..> UC_CollisionCheck : <<include>>
+UC_ModRDV ..> UC_CollisionCheck : <<include>>
+
+UC_StatsMenu <.. UC_Demographics : <<extend>>
+UC_StatsMenu <.. UC_FilterAge : <<extend>>
+UC_StatsMenu <.. UC_FilterMotif : <<extend>>
+
+UC_Quit ..> UC_FreeMemory : <<include>>
+
+@enduml

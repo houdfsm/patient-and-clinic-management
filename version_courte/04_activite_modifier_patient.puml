@@ -1,0 +1,13 @@
+﻿@startuml
+start
+:Saisie ID a modifier;
+:Recherche sequentielle dans la liste;
+if (Patient trouve ?) then (non)
+    :Afficher erreur "Introuvable";
+    stop
+endif
+:Choix du champ (Nom, Prenom, Date, Tel);
+:Saisie et validation de la nouvelle valeur;
+:Mise a jour du maillon et message de succes;
+stop
+@enduml

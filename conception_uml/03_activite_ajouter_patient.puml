@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Ajouter un Patient (ajoutpatient)
+
+start
+
+:L'utilisateur sélectionne "Ajouter un patient";
+:Allocation mémoire dynamique avec malloc(sizeof(patient));
+
+if (newpatient == NULL ?) then (oui)
+    :Afficher erreur d'allocation mémoire;
+    stop
+else (non)
+endif
+
+:Saisie de l'ID du patient;
+
+if (ID <= 0 ?) then (oui)
+    :Afficher erreur "L'ID doit être positif";
+    :free(newpatient);
+    stop
+else (non)
+endif
+
+:Recherche de l'ID dans la liste existante;
+
+if (ID existe déjà dans la liste ?) then (oui)
+    :Afficher erreur "Cet ID existe déjà";
+    :free(newpatient);
+    stop
+else (non)
+endif
+
+:Saisie du Nom (vérification chaîne non vide);
+:Saisie du Prénom (vérification chaîne non vide);
+
+repeat
+    :Saisie de la Date de Naissance (JJ/MM/AAAA);
+    :Vérification calendrier (jours réels & bissextile);
+    :Vérification date non future par rapport à time(NULL);
+backward:Afficher message d'erreur de date;
+repeat while (Date de naissance valide ?) is (non)
+->oui;
+
+repeat
+    :Saisie du Numéro de téléphone;
+    :Vérification : exactement 10 chiffres numériques;
+backward:Afficher "Le numéro doit comporter 10 chiffres";
+repeat while (Téléphone valide ?) is (non)
+->oui;
+
+:Insertion du maillon en tête de liste :
+newpatient->next = *head
+*head = newpatient;
+
+:Calcul automatique de l'âge du patient;
+:Afficher message de succès "[+] Patient ajouté avec succès";
+
+stop
+
+@enduml

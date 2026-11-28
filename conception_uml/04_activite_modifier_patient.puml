@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Modifier un Dossier Patient (modifierpatient)
+
+start
+
+:L'utilisateur sélectionne "Modifier un dossier patient";
+
+if (Liste des patients vide (head == NULL) ?) then (oui)
+    :Afficher "Aucun patient à modifier";
+    stop
+else (non)
+endif
+
+:Saisie de l'ID du patient à modifier;
+:Parcours séquentiel de la liste des patients;
+
+if (Patient trouvé avec cet ID ?) then (non)
+    :Afficher erreur "Patient avec cet ID introuvable";
+    stop
+else (oui)
+endif
+
+:Afficher les informations actuelles et l'âge calculé;
+:Afficher le sous-menu de modification :
+1. Nom
+2. Prénom
+3. Date de naissance
+4. Numéro de téléphone
+5. Toutes les informations;
+
+:Saisie du choix de modification;
+
+if (Choix inclut Nom ?) then (oui)
+    :Saisie du nouveau nom;
+endif
+
+if (Choix inclut Prénom ?) then (oui)
+    :Saisie du nouveau prénom;
+endif
+
+if (Choix inclut Date de Naissance ?) then (oui)
+    repeat
+        :Saisie nouvelle date de naissance;
+        :Validation calendaire et non future;
+    repeat while (Date valide ?) is (non)
+    ->oui;
+endif
+
+if (Choix inclut Téléphone ?) then (oui)
+    repeat
+        :Saisie nouveau numéro;
+        :Validation 10 chiffres;
+    repeat while (Téléphone valide ?) is (non)
+    ->oui;
+endif
+
+:Afficher confirmation "[+] Dossier patient mis à jour avec succès";
+
+stop
+
+@enduml

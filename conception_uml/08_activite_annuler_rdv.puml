@@ -1,0 +1,42 @@
+@startuml
+skinparam monochrome false
+skinparam shadowing false
+
+title Diagramme d'Activité - Annuler un Rendez-vous (annulerrdv)
+
+start
+
+:L'utilisateur sélectionne "Annuler un rendez-vous";
+
+if (Liste des RDV vide (*headrdv == NULL) ?) then (oui)
+    :Afficher "Aucun rendez-vous à annuler";
+    stop
+else (non)
+endif
+
+:Saisie du numéro unique du rendez-vous à annuler;
+:Recherche séquentielle du rendez-vous dans la liste;
+
+if (Rendez-vous trouvé ?) then (non)
+    :Afficher erreur "Rendez-vous introuvable";
+    stop
+else (oui)
+endif
+
+:Recherche du prédécesseur du maillon cible;
+
+if (Cible est en tête de liste ?) then (oui)
+    :*headrdv = cible->suivant;
+else (non - Milieu ou fin de liste)
+    :prev->suivant = cible->suivant;
+endif
+
+:Détachement du maillon : cible->suivant = NULL;
+:Désallocation mémoire : free(cible);
+
+:Afficher message de succès :
+"[-] Rendez-vous annulé avec succès";
+
+stop
+
+@enduml
