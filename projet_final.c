@@ -1,3 +1,21 @@
+/*
+========================================================================
+                    USTHB - FACULTE D'INFORMATIQUE
+                   2EME ANNEE ING - ASD3 (2026)
+========================================================================
+
+        GESTION DES PATIENTS ET DES RENDEZ-VOUS MEDICAUX
+        Projet 5 | Groupe 28 | Listes Simplement Chainees
+
+ MEMBRES DU GROUPE :
+ ----------------------------------------------------------------------
+  Djafercherif  | Oumeima
+  Oueddane      | Loubna
+  Mohammedi     | Ilyes
+  Douifi        | Houssem eddine
+========================================================================
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,6 +47,10 @@ typedef rdv rendez_vous;
 typedef rendez_vous *ListeRDV;
 
 appointment *headappointment = NULL;
+
+// Compteurs pour la generation automatique des identifiants a partir de 1
+int prochainPatientID = 1;
+int prochainRdvNumero = 1;
 
 // CONSTANTES DES HORAIRES DU CABINET
 
@@ -330,22 +352,6 @@ void ajoutpatient(patient **head) {
         return;
     }
 
-    printf("Entrer l'ID du patient (nombre unique) : ");
-    newpatient->ID = lireEntier();
-    if (newpatient->ID <= 0) {
-        printf("  [!] Erreur : L'ID doit etre un nombre positif !\n");
-        free(newpatient);
-        return;
-    }
-
-    patient *result = recherpatient(*head, newpatient->ID);
-    if (result != NULL) {
-        printf("  [!] Erreur : Cet ID (%d) existe deja pour le patient %s %s !\n",
-               newpatient->ID, result->nom, result->prenom);
-        free(newpatient);
-        return;
-    }
-
     printf("Entrer le nom du patient : ");
     lire(newpatient->nom, sizeof(newpatient->nom));
     while (strlen(newpatient->nom) == 0) {
@@ -363,10 +369,12 @@ void ajoutpatient(patient **head) {
     saisirDateNaissance("Entrer la date de naissance (JJ/MM/AAAA) : ", newpatient->datenaissance);
     saisirTelephone("Entrer le numero de telephone (10 chiffres) : ", newpatient->telephone);
 
+    // Attribution automatique d'un ID unique a partir de 1
+    newpatient->ID = prochainPatientID++;
     newpatient->next = *head;
     *head = newpatient;
 
-    printf("\n  [+] Patient #%d (%s %s, %d ans) ajoute avec succes !\n",
+    printf("\n  [+] Patient #%d (%s %s, %d ans) ajoute avec succes ! (ID attribue automatiquement)\n",
            newpatient->ID, newpatient->nom, newpatient->prenom, calculerAge(newpatient->datenaissance));
 }
 
@@ -663,6 +671,28 @@ void detacherRdv(rdv **head, rdv *cible) {
     current->suivant = NULL;
 }
 
+// Sous-fonction : Creation et insertion d'un RDV avec numero auto-incremente a partir de 1
+rdv *creerEtInsererRDV(rdv **head, int patientID, const char *date, const char *heure, const char *motifDefaut) {
+    rdv *nouveau = malloc(sizeof(rdv));
+    if (!nouveau) {
+        printf("  [!] Erreur d'allocation memoire.\n");
+        return NULL;
+    }
+    nouveau->ID = patientID;
+    nouveau->numero = prochainRdvNumero++;
+    strcpy(nouveau->date, date);
+    strcpy(nouveau->heure, heure);
+
+    printf("Motif de la consultation : ");
+    lire(nouveau->raison, sizeof(nouveau->raison));
+    if (strlen(nouveau->raison) == 0) {
+        strcpy(nouveau->raison, motifDefaut);
+    }
+    nouveau->suivant = NULL;
+    insererrdv(head, nouveau);
+    return nouveau;
+}
+
 // Sous-fonction (Option 6) : Programmer un rendez-vous (Date et heure libres)
 void ajoutrdv(rdv **head, patient *patients) {
     if (patients == NULL) {
@@ -679,17 +709,6 @@ void ajoutrdv(rdv **head, patient *patients) {
     }
     printf("  --> Patient selectionne : %s %s\n", p->nom, p->prenom);
 
-    printf("Numero unique du RDV : ");
-    int numRDV = lireEntier();
-    if (numRDV <= 0) {
-        printf("  [!] Erreur : Le numero de rendez-vous doit etre positif.\n");
-        return;
-    }
-    if (trouverrdv(*head, numRDV)) {
-        printf("  [!] Erreur : Le numero de rendez-vous #%d existe deja.\n", numRDV);
-        return;
-    }
-
     char date[15];
     char heure[10];
     saisirDateRDV("Date du rendez-vous (JJ/MM/AAAA) : ", date);
@@ -700,25 +719,10 @@ void ajoutrdv(rdv **head, patient *patients) {
         return;
     }
 
-    rdv *nouveau = malloc(sizeof(rdv));
-    if (!nouveau) {
-        printf("  [!] Erreur d'allocation memoire.\n");
-        return;
-    }
-    nouveau->ID = patientID;
-    nouveau->numero = numRDV;
-    strcpy(nouveau->date, date);
-    strcpy(nouveau->heure, heure);
+    rdv *nouveau = creerEtInsererRDV(head, patientID, date, heure, "Consultation generale");
+    if (!nouveau) return;
 
-    printf("Motif de la consultation : ");
-    lire(nouveau->raison, sizeof(nouveau->raison));
-    if (strlen(nouveau->raison) == 0) {
-        strcpy(nouveau->raison, "Consultation generale");
-    }
-    nouveau->suivant = NULL;
-    insererrdv(head, nouveau);
-
-    printf("\n  [+] Rendez-vous #%d programme avec succes pour %s %s le %s a %s !\n",
+    printf("\n  [+] Rendez-vous #%d programme avec succes pour %s %s le %s a %s ! (Numero attribue automatiquement)\n",
            nouveau->numero, p->nom, p->prenom, nouveau->date, nouveau->heure);
 }
 
@@ -744,17 +748,6 @@ void ajoutRDVAujourdhui(rdv **head, patient *patients) {
     }
     printf("  --> Patient selectionne : %s %s\n", p->nom, p->prenom);
 
-    printf("Numero unique du RDV : ");
-    int numRDV = lireEntier();
-    if (numRDV <= 0) {
-        printf("  [!] Erreur : Le numero de rendez-vous doit etre positif.\n");
-        return;
-    }
-    if (trouverrdv(*head, numRDV)) {
-        printf("  [!] Erreur : Le numero de rendez-vous #%d existe deja.\n", numRDV);
-        return;
-    }
-
     char heure[10];
     saisirHeureRDV("Heure du rendez-vous aujourd'hui (HH:MM) : ", dateAuj, heure);
 
@@ -763,25 +756,10 @@ void ajoutRDVAujourdhui(rdv **head, patient *patients) {
         return;
     }
 
-    rdv *nouveau = malloc(sizeof(rdv));
-    if (!nouveau) {
-        printf("  [!] Erreur d'allocation memoire.\n");
-        return;
-    }
-    nouveau->ID = patientID;
-    nouveau->numero = numRDV;
-    strcpy(nouveau->date, dateAuj);
-    strcpy(nouveau->heure, heure);
+    rdv *nouveau = creerEtInsererRDV(head, patientID, dateAuj, heure, "Consultation rapide");
+    if (!nouveau) return;
 
-    printf("Motif de la consultation : ");
-    lire(nouveau->raison, sizeof(nouveau->raison));
-    if (strlen(nouveau->raison) == 0) {
-        strcpy(nouveau->raison, "Consultation rapide");
-    }
-    nouveau->suivant = NULL;
-    insererrdv(head, nouveau);
-
-    printf("\n  [+] Rendez-vous rapide #%d programme avec succes pour %s %s aujourd'hui a %s !\n",
+    printf("\n  [+] Rendez-vous rapide #%d programme avec succes pour %s %s aujourd'hui a %s ! (Numero attribue automatiquement)\n",
            nouveau->numero, p->nom, p->prenom, nouveau->heure);
 }
 
@@ -831,31 +809,11 @@ void proposerProchainCreneau(rdv **headRDV, patient *headPatient) {
         return;
     }
 
-    printf("Numero unique du RDV : ");
-    int numRDV = lireEntier();
-    if (numRDV <= 0 || trouverrdv(*headRDV, numRDV)) {
-        printf("  [!] Erreur : Numero de rendez-vous invalide ou deja existant.\n");
-        return;
-    }
+    rdv *nouveau = creerEtInsererRDV(headRDV, patientID, date, creneauTrouve, "Consultation recommandee");
+    if (!nouveau) return;
 
-    rdv *nouveau = malloc(sizeof(rdv));
-    if (!nouveau) {
-        printf("  [!] Erreur d'allocation memoire.\n");
-        return;
-    }
-    nouveau->ID = patientID;
-    nouveau->numero = numRDV;
-    strcpy(nouveau->date, date);
-    strcpy(nouveau->heure, creneauTrouve);
-
-    printf("Motif de la consultation : ");
-    lire(nouveau->raison, sizeof(nouveau->raison));
-    if (strlen(nouveau->raison) == 0) strcpy(nouveau->raison, "Consultation recommandee");
-    nouveau->suivant = NULL;
-
-    insererrdv(headRDV, nouveau);
-    printf("\n  [+] Rendez-vous #%d reserve avec succes pour %s %s le %s a %s !\n",
-           numRDV, p->nom, p->prenom, date, creneauTrouve);
+    printf("\n  [+] Rendez-vous #%d reserve avec succes pour %s %s le %s a %s ! (Numero attribue automatiquement)\n",
+           nouveau->numero, p->nom, p->prenom, date, creneauTrouve);
 }
 
 // 6. Programmer un rendez-vous (Libre / Aujourd'hui / Creneau suggere)
